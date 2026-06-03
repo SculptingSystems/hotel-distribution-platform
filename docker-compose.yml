@@ -1,0 +1,36 @@
+services:
+
+  db:
+    image: postgres:16
+    container_name: hotel_db
+    environment:
+      POSTGRES_DB: hoteldb
+      POSTGRES_USER: hotel
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-hotel123}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hotel -d hoteldb"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build: .
+    container_name: hotel_app
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/hoteldb?TimeZone=UTC
+      SPRING_DATASOURCE_USERNAME: hotel
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-hotel123}
+      APP_JWT_SECRET: ${JWT_SECRET}
+    depends_on:
+      db:
+        condition: service_healthy   # waits for Postgres to accept connections
+
+volumes:
+  postgres_data:

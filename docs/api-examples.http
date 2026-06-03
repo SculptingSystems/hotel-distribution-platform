@@ -1,0 +1,169 @@
+# Hotel Distribution Platform — API Examples
+# Run these with IntelliJ IDEA HTTP Client or VS Code REST Client extension.
+# Execute top to bottom — each step uses the ID/token from the previous response.
+
+### ─────────────────────────────────────────────────────────
+### 1. SUPPLIER ONBOARDING
+### ─────────────────────────────────────────────────────────
+
+### 1a. Register a supplier partner (public endpoint)
+POST http://localhost:8080/partners
+Content-Type: application/json
+
+{
+  "name": "Marriott Hotels International",
+  "email": "ops@marriott.example.com",
+  "type": "SUPPLIER",
+  "password": "s3cur3p@ss"
+}
+
+### 1b. Supplier logs in → copy the token into @supplierToken below
+POST http://localhost:8080/auth/login
+Content-Type: application/json
+
+{
+  "email": "ops@marriott.example.com",
+  "password": "s3cur3p@ss"
+}
+
+@supplierToken = eyJhbGciOiJIUzI1NiJ9...
+
+### 1c. Create a hotel property
+POST http://localhost:8080/properties
+Authorization: Bearer {{supplierToken}}
+Content-Type: application/json
+
+{
+  "partnerId": 1,
+  "name": "Marriott London Park Lane",
+  "address": "22 Park Lane",
+  "city": "London",
+  "country": "UK",
+  "starRating": 5
+}
+
+### 1d. Activate the property (admin approval step)
+PUT http://localhost:8080/properties/1/activate
+Authorization: Bearer {{supplierToken}}
+
+### 1e. Add a room type
+POST http://localhost:8080/properties/1/room-types
+Authorization: Bearer {{supplierToken}}
+Content-Type: application/json
+
+{
+  "name": "Deluxe King",
+  "description": "Spacious king-bed room overlooking Hyde Park",
+  "maxOccupancy": 2,
+  "sizeSqm": 42.0
+}
+
+### 1f. Create a rate plan
+POST http://localhost:8080/room-types/1/rate-plans
+Authorization: Bearer {{supplierToken}}
+Content-Type: application/json
+
+{
+  "name": "Flexible Rate",
+  "description": "Free cancellation up to 24 hours before check-in",
+  "cancellationPolicy": "FLEXIBLE",
+  "mealPlan": "ROOM_ONLY",
+  "baseRate": 180.00
+}
+
+### 1g. Push ARI — 5 rooms at £180/night for 3 nights (upsert, idempotent)
+PUT http://localhost:8080/rate-plans/1/inventory
+Authorization: Bearer {{supplierToken}}
+Content-Type: application/json
+
+{
+  "fromDate": "2026-09-01",
+  "toDate": "2026-09-03",
+  "availableRooms": 5,
+  "rate": 180.00
+}
+
+
+### ─────────────────────────────────────────────────────────
+### 2. BUYER ONBOARDING + CONTRACTING
+### ─────────────────────────────────────────────────────────
+
+### 2a. Register a buyer
+POST http://localhost:8080/partners
+Content-Type: application/json
+
+{
+  "name": "Expedia Partner Solutions",
+  "email": "api@expedia.example.com",
+  "type": "BUYER",
+  "password": "buy3rp@ss"
+}
+
+### 2b. Buyer logs in
+POST http://localhost:8080/auth/login
+Content-Type: application/json
+
+{
+  "email": "api@expedia.example.com",
+  "password": "buy3rp@ss"
+}
+
+@buyerToken = eyJhbGciOiJIUzI1NiJ9...
+
+### 2c. Supplier creates a contract granting the buyer access
+POST http://localhost:8080/contracts
+Authorization: Bearer {{supplierToken}}
+Content-Type: application/json
+
+{
+  "buyerPartnerId": 2,
+  "startDate": "2026-01-01"
+}
+
+### 2d. Supplier activates the contract
+PUT http://localhost:8080/contracts/1/activate
+Authorization: Bearer {{supplierToken}}
+
+
+### ─────────────────────────────────────────────────────────
+### 3. BUYER SEARCHES AND BOOKS
+### ─────────────────────────────────────────────────────────
+
+### 3a. Search available inventory — public, no token needed
+GET http://localhost:8080/inventory/search?city=London&checkIn=2026-09-01&checkOut=2026-09-03
+
+### 3b. Buyer creates a booking (2 rooms × 2 nights × £180 = £720)
+POST http://localhost:8080/bookings
+Authorization: Bearer {{buyerToken}}
+Content-Type: application/json
+
+{
+  "buyerPartnerId": 2,
+  "ratePlanId": 1,
+  "checkIn": "2026-09-01",
+  "checkOut": "2026-09-03",
+  "roomsBooked": 2
+}
+
+### 3c. Confirm the booking
+PUT http://localhost:8080/bookings/1/confirm
+Authorization: Bearer {{buyerToken}}
+
+### 3d. List my bookings (paginated)
+GET http://localhost:8080/bookings?page=0&size=10&sort=createdAt,desc
+Authorization: Bearer {{buyerToken}}
+
+### 3e. Cancel — inventory is automatically restored
+PUT http://localhost:8080/bookings/1/cancel
+Authorization: Bearer {{buyerToken}}
+
+
+### ─────────────────────────────────────────────────────────
+### 4. OBSERVABILITY
+### ─────────────────────────────────────────────────────────
+
+### 4a. Health — shows DB connectivity
+GET http://localhost:8080/actuator/health
+
+### 4b. Prometheus metrics — pipe into Grafana
+GET http://localhost:8080/actuator/prometheus

@@ -1,0 +1,18 @@
+# Production profile — activated by SPRING_PROFILES_ACTIVE=prod
+# Datasource and JWT secret come from environment variables (set in docker-compose or your cloud provider).
+# Spring Boot automatically maps env vars:
+#   SPRING_DATASOURCE_URL      → spring.datasource.url
+#   SPRING_DATASOURCE_USERNAME → spring.datasource.username
+#   SPRING_DATASOURCE_PASSWORD → spring.datasource.password
+#   APP_JWT_SECRET             → app.jwt.secret
+
+spring:
+  jpa:
+    show-sql: false
+
+logging:
+  level:
+    root: WARN
+    com.hotel.distribution: INFO
+  pattern:
+    console: '{"time":"%d{ISO8601}","level":"%level","logger":"%logger{36}","msg":"%msg"}%n'

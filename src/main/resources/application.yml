@@ -1,0 +1,38 @@
+spring:
+  application:
+    name: hotel-distribution-platform
+  datasource:
+    url: jdbc:postgresql://localhost:5432/hoteldb?TimeZone=UTC
+    username: hotel
+    password: hotel123
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate   # Hibernate checks schema matches entities; Flyway owns the actual schema
+    show-sql: false
+    open-in-view: false    # Prevents lazy-loading issues leaking into the web layer
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      show-details: always
+
+server:
+  port: 8080
+
+app:
+  jwt:
+    # In production replace with an env var: APP_JWT_SECRET
+    secret: dGhpcyBpcyBhIHZlcnkgbG9uZyBzZWNyZXQga2V5IGZvciBKV1Qgc2lnbmluZyBpbiB0aGlzIHByb2plY3Q=
+    expiry-hours: 24

@@ -1,0 +1,6 @@
+target/
+.git/
+.env
+*.md
+install-maven.ps1
+test-api.ps1

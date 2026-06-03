@@ -1,0 +1,1 @@
+ALTER TABLE properties ALTER COLUMN star_rating TYPE INTEGER;
