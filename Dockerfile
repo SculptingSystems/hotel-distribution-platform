@@ -1,6 +1,6 @@
 # Stage 1: Build
 # Uses the official Maven + JDK 21 image to compile and package the app
-FROM maven:3.9-eclipse-temurin-21 AS builder
+FROM maven:3-eclipse-temurin-26 AS builder
 WORKDIR /app
 
 # Copy pom.xml first and resolve dependencies — this layer is cached
