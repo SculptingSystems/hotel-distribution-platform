@@ -14,7 +14,7 @@ RUN mvn clean package -DskipTests -B -q
 
 # Stage 2: Runtime
 # JRE only — no compiler, no Maven, no source code — much smaller image
-FROM eclipse-temurin:21-jre
+FROM eclipse-temurin:24-jre
 WORKDIR /app
 
 # Run as non-root for security
